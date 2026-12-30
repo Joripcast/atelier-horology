@@ -9,8 +9,8 @@ import {
 } from '../../src/designs/registry';
 
 describe('design registry', () => {
-  it('matches catalog.json order and curated default accent colors for all 6 designs', () => {
-    expect(CLOCK_DESIGNS).toHaveLength(6);
+  it('matches catalog.json order and curated default accent colors for all 9 designs', () => {
+    expect(CLOCK_DESIGNS).toHaveLength(9);
     expect(CLOCK_DESIGNS.map((d) => d.id)).toEqual([
       'transit-chronometer',
       'nocturne-astrolabe',
@@ -18,6 +18,9 @@ describe('design registry', () => {
       'station-master',
       'broadcast-studio',
       'sector-minimal',
+      'regulator-triad',
+      'monolith-aperture',
+      'vernier-telemetry',
     ]);
     expect(CLOCK_DESIGNS.map((d) => d.id)).toEqual(catalog.map((c) => c.id));
     expect(CLOCK_DESIGNS.map((d) => d.name)).toEqual(catalog.map((c) => c.name));
@@ -28,6 +31,9 @@ describe('design registry', () => {
     expect(getDesignById('station-master')?.defaultAccentColor).toBe('#E11D48');
     expect(getDesignById('broadcast-studio')?.defaultAccentColor).toBe('#F59E0B');
     expect(getDesignById('sector-minimal')?.defaultAccentColor).toBe('#A78BFA');
+    expect(getDesignById('regulator-triad')?.defaultAccentColor).toBe('#C2783A');
+    expect(getDesignById('monolith-aperture')?.defaultAccentColor).toBe('#84CC16');
+    expect(getDesignById('vernier-telemetry')?.defaultAccentColor).toBe('#FF6B4A');
   });
 
   it('has all required ClockDesignDefinition fields populated validly', () => {

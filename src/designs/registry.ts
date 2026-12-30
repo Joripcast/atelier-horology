@@ -2,8 +2,12 @@ import { SVG_MAX_SAFE_RADIUS } from '../core/clockMath';
 import type { ClockDesignDefinition } from '../core/types';
 import { BroadcastStudio } from './broadcast-studio';
 import { BROADCAST_STUDIO_META } from './broadcast-studio/tokens';
+import { MonolithAperture } from './monolith-aperture';
+import { MONOLITH_APERTURE_META } from './monolith-aperture/tokens';
 import { NocturneAstrolabe } from './nocturne-astrolabe';
 import { NOCTURNE_ASTROLABE_META } from './nocturne-astrolabe/tokens';
+import { RegulatorTriad } from './regulator-triad';
+import { REGULATOR_TRIAD_META } from './regulator-triad/tokens';
 import { SectorMinimal } from './sector-minimal';
 import { SECTOR_MINIMAL_META } from './sector-minimal/tokens';
 import { StationMaster } from './station-master';
@@ -12,6 +16,8 @@ import { TransitChronometer } from './transit-chronometer';
 import { TRANSIT_CHRONOMETER_META } from './transit-chronometer/tokens';
 import { TypographicHorizon } from './typographic-horizon';
 import { TYPOGRAPHIC_HORIZON_META } from './typographic-horizon/tokens';
+import { VernierTelemetry } from './vernier-telemetry';
+import { VERNIER_TELEMETRY_META } from './vernier-telemetry/tokens';
 
 /**
  * Centralized Design Registry.
@@ -41,6 +47,18 @@ export const CLOCK_DESIGNS: readonly ClockDesignDefinition[] = [
   {
     ...SECTOR_MINIMAL_META,
     component: SectorMinimal,
+  },
+  {
+    ...REGULATOR_TRIAD_META,
+    component: RegulatorTriad,
+  },
+  {
+    ...MONOLITH_APERTURE_META,
+    component: MonolithAperture,
+  },
+  {
+    ...VERNIER_TELEMETRY_META,
+    component: VernierTelemetry,
   },
 ];
 

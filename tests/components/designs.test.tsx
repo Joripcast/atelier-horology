@@ -46,7 +46,7 @@ describe('clock designs SVG safety & contract', () => {
       }
 
       // Override accentColor applied without overwriting dial background
-      const bgCircle = container.querySelector('circle');
+      const bgCircle = container.querySelector('svg > circle');
       expect(bgCircle?.getAttribute('fill')).toBe(design.defaultPalette.background);
       expect(container.innerHTML).toContain('#FF5500');
     },
@@ -70,9 +70,17 @@ describe('clock designs SVG safety & contract', () => {
 
       // No element rotating by secondsAngle=123 should exist (123 is non-hour/non-minute multiple)
       expect(container.querySelector('g[transform="rotate(123 500 500)"]')).toBeNull();
+      expect(container.querySelector('g[transform="rotate(123 500 705)"]')).toBeNull();
       // Broadcast Studio 60-LED ring and any accentColor override must not render when showSecondHand=false
       expect(container.querySelector('[data-testid="broadcast-led-ring"]')).toBeNull();
-      if (_id === 'station-master' || _id === 'broadcast-studio' || _id === 'sector-minimal') {
+      if (
+        _id === 'station-master' ||
+        _id === 'broadcast-studio' ||
+        _id === 'sector-minimal' ||
+        _id === 'regulator-triad' ||
+        _id === 'monolith-aperture' ||
+        _id === 'vernier-telemetry'
+      ) {
         expect(container.innerHTML).not.toContain('#FF5500');
       }
     },
