@@ -8,7 +8,10 @@
     "build": "vite build",
     "build:lively": "node scripts/build-lively.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:lively": "node scripts/verify-lively-pack.mjs",
+    "test:pack": "npm run test && npm run build && npm run build:lively && npm run verify:lively",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.2.5",
@@ -17,8 +20,11 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.2.0",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

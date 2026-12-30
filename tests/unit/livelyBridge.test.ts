@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ClockSettings } from '../src/core/types';
-import { CLOCK_DESIGNS } from '../src/designs/registry';
+import type { ClockSettings } from '../../src/core/types';
+import { CLOCK_DESIGNS } from '../../src/designs/registry';
 import {
   createLivelyPropertyHandler,
   registerLivelyBridge,
-} from '../src/platform/livelyBridge';
-import { getDefaultSettings } from '../src/platform/settingsAdapter';
+} from '../../src/platform/livelyBridge';
+import { getDefaultSettings } from '../../src/platform/settingsAdapter';
 
 function setupHarness() {
   let state: ClockSettings = getDefaultSettings();
@@ -86,7 +86,7 @@ describe('livelyBridge', () => {
 
   it('validates accentColor hex format before applying', () => {
     const { getState, handler } = setupHarness();
-    const initialColor = getState().accentColor;
+    expect(getState().accentColor).toBe('#14B8A6');
 
     handler('accentColor', '#f43f5e');
     expect(getState().accentColor).toBe('#F43F5E');
@@ -96,17 +96,21 @@ describe('livelyBridge', () => {
 
     handler('accentColor', '#123');
     expect(getState().accentColor).toBe('#F43F5E');
-    expect(initialColor).toBe('#14B8A6');
   });
 
-  it('registers and cleans up window.livelyPropertyListener safely', () => {
+  it('handles StrictMode double mount/unmount cleanup safely', () => {
     const win = window as unknown as {
       livelyPropertyListener?: (name: string, val: unknown) => void;
     };
-    const cleanup = registerLivelyBridge((updater) => updater(getDefaultSettings()));
+    const cleanup1 = registerLivelyBridge((updater) => updater(getDefaultSettings()));
+    const cleanup2 = registerLivelyBridge((updater) => updater(getDefaultSettings()));
     expect(typeof win.livelyPropertyListener).toBe('function');
 
-    cleanup();
+    // Old cleanup1 should not remove the newer handler2
+    cleanup1();
+    expect(typeof win.livelyPropertyListener).toBe('function');
+
+    cleanup2();
     expect(win.livelyPropertyListener).toBeUndefined();
   });
 });
