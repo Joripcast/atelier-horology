@@ -1,7 +1,13 @@
 import { SVG_MAX_SAFE_RADIUS } from '../core/clockMath';
 import type { ClockDesignDefinition } from '../core/types';
+import { BroadcastStudio } from './broadcast-studio';
+import { BROADCAST_STUDIO_META } from './broadcast-studio/tokens';
 import { NocturneAstrolabe } from './nocturne-astrolabe';
 import { NOCTURNE_ASTROLABE_META } from './nocturne-astrolabe/tokens';
+import { SectorMinimal } from './sector-minimal';
+import { SECTOR_MINIMAL_META } from './sector-minimal/tokens';
+import { StationMaster } from './station-master';
+import { STATION_MASTER_META } from './station-master/tokens';
 import { TransitChronometer } from './transit-chronometer';
 import { TRANSIT_CHRONOMETER_META } from './transit-chronometer/tokens';
 import { TypographicHorizon } from './typographic-horizon';
@@ -23,6 +29,18 @@ export const CLOCK_DESIGNS: readonly ClockDesignDefinition[] = [
   {
     ...TYPOGRAPHIC_HORIZON_META,
     component: TypographicHorizon,
+  },
+  {
+    ...STATION_MASTER_META,
+    component: StationMaster,
+  },
+  {
+    ...BROADCAST_STUDIO_META,
+    component: BroadcastStudio,
+  },
+  {
+    ...SECTOR_MINIMAL_META,
+    component: SectorMinimal,
   },
 ];
 

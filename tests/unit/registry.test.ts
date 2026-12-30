@@ -9,17 +9,25 @@ import {
 } from '../../src/designs/registry';
 
 describe('design registry', () => {
-  it('matches catalog.json order and CHK009 curated default accent colors', () => {
+  it('matches catalog.json order and curated default accent colors for all 6 designs', () => {
+    expect(CLOCK_DESIGNS).toHaveLength(6);
+    expect(CLOCK_DESIGNS.map((d) => d.id)).toEqual([
+      'transit-chronometer',
+      'nocturne-astrolabe',
+      'typographic-horizon',
+      'station-master',
+      'broadcast-studio',
+      'sector-minimal',
+    ]);
     expect(CLOCK_DESIGNS.map((d) => d.id)).toEqual(catalog.map((c) => c.id));
     expect(CLOCK_DESIGNS.map((d) => d.name)).toEqual(catalog.map((c) => c.name));
 
-    const transit = getDesignById('transit-chronometer');
-    const astrolabe = getDesignById('nocturne-astrolabe');
-    const horizon = getDesignById('typographic-horizon');
-
-    expect(transit?.defaultAccentColor).toBe('#14B8A6');
-    expect(astrolabe?.defaultAccentColor).toBe('#D4AF37');
-    expect(horizon?.defaultAccentColor).toBe('#0EA5E9');
+    expect(getDesignById('transit-chronometer')?.defaultAccentColor).toBe('#14B8A6');
+    expect(getDesignById('nocturne-astrolabe')?.defaultAccentColor).toBe('#D4AF37');
+    expect(getDesignById('typographic-horizon')?.defaultAccentColor).toBe('#0EA5E9');
+    expect(getDesignById('station-master')?.defaultAccentColor).toBe('#E11D48');
+    expect(getDesignById('broadcast-studio')?.defaultAccentColor).toBe('#F59E0B');
+    expect(getDesignById('sector-minimal')?.defaultAccentColor).toBe('#A78BFA');
   });
 
   it('has all required ClockDesignDefinition fields populated validly', () => {

@@ -70,6 +70,11 @@ describe('clock designs SVG safety & contract', () => {
 
       // No element rotating by secondsAngle=123 should exist (123 is non-hour/non-minute multiple)
       expect(container.querySelector('g[transform="rotate(123 500 500)"]')).toBeNull();
+      // Broadcast Studio 60-LED ring and any accentColor override must not render when showSecondHand=false
+      expect(container.querySelector('[data-testid="broadcast-led-ring"]')).toBeNull();
+      if (_id === 'station-master' || _id === 'broadcast-studio' || _id === 'sector-minimal') {
+        expect(container.innerHTML).not.toContain('#FF5500');
+      }
     },
   );
 

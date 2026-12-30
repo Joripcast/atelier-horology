@@ -19,5 +19,26 @@
     "description": "Komposisi tipografi arsitektural dengan split-ring arc dan penunjuk detik orbital.",
     "author": "Abid Zhorif",
     "defaultAccentColor": "#0EA5E9"
+  },
+  {
+    "id": "station-master",
+    "name": "Station Master",
+    "description": "Jam stasiun Eropa berindeks blok tegas tanpa angka dengan jarum detik berujung cakram merah sinyal.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#E11D48"
+  },
+  {
+    "id": "broadcast-studio",
+    "name": "Broadcast Studio",
+    "description": "Jam dinding ruang kendali siaran dengan cincin luar 60 titik LED segmen konsentris.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#F59E0B"
+  },
+  {
+    "id": "sector-minimal",
+    "name": "Sector Minimal",
+    "description": "Dial kuadran arsitektural dua zona dengan garis sumbu halus dan ruang negatif dominan.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#A78BFA"
   }
 ]
