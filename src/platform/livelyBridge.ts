@@ -1,0 +1,135 @@
+import { clampBgDim, clampOffset, clampScale } from '../core/clockMath';
+import type { ClockDesignDefinition, ClockSettings, MotionMode } from '../core/types';
+import { CLOCK_DESIGNS } from '../designs/registry';
+
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+
+export type LivelySettingsUpdater = (
+  updater: (prev: ClockSettings) => ClockSettings,
+) => void;
+
+export type LivelyPropertyListenerFn = (name: string, val: unknown) => void;
+
+function parseLivelyBoolean(val: unknown): boolean | null {
+  if (typeof val === 'boolean') {
+    return val;
+  }
+  if (typeof val === 'string') {
+    const normalized = val.trim().toLowerCase();
+    if (normalized === 'true' || normalized === '1') {
+      return true;
+    }
+    if (normalized === 'false' || normalized === '0') {
+      return false;
+    }
+  }
+  if (typeof val === 'number') {
+    if (val === 1) return true;
+    if (val === 0) return false;
+  }
+  return null;
+}
+
+function parseLivelyMotionMode(val: unknown): MotionMode | null {
+  if (val === 0 || val === '0' || val === 'tick') {
+    return 'tick';
+  }
+  if (val === 1 || val === '1' || val === 'sweep') {
+    return 'sweep';
+  }
+  return null;
+}
+
+/**
+ * Creates a Lively property listener function mapped 1:1 to ClockSettings.
+ */
+export function createLivelyPropertyHandler(
+  onUpdate: LivelySettingsUpdater,
+  designs: readonly ClockDesignDefinition[] = CLOCK_DESIGNS,
+): LivelyPropertyListenerFn {
+  return (name: string, val: unknown) => {
+    switch (name) {
+      case 'designIndex': {
+        const index = typeof val === 'number' ? val : Number(val);
+        if (!Number.isInteger(index) || index < 0 || index >= designs.length) {
+          return;
+        }
+        const targetDesign = designs[index];
+        onUpdate((prev) => ({ ...prev, designId: targetDesign.id }));
+        break;
+      }
+      case 'clockScale': {
+        const numeric = Number(val);
+        if (!Number.isFinite(numeric)) return;
+        onUpdate((prev) => ({ ...prev, clockScale: clampScale(numeric) }));
+        break;
+      }
+      case 'offsetX': {
+        const numeric = Number(val);
+        if (!Number.isFinite(numeric)) return;
+        onUpdate((prev) => ({ ...prev, offsetX: clampOffset(numeric) }));
+        break;
+      }
+      case 'offsetY': {
+        const numeric = Number(val);
+        if (!Number.isFinite(numeric)) return;
+        onUpdate((prev) => ({ ...prev, offsetY: clampOffset(numeric) }));
+        break;
+      }
+      case 'motionMode': {
+        const parsed = parseLivelyMotionMode(val);
+        if (!parsed) return;
+        onUpdate((prev) => ({ ...prev, motionMode: parsed }));
+        break;
+      }
+      case 'showSecondHand': {
+        const parsed = parseLivelyBoolean(val);
+        if (parsed === null) return;
+        onUpdate((prev) => ({ ...prev, showSecondHand: parsed }));
+        break;
+      }
+      case 'showDate': {
+        const parsed = parseLivelyBoolean(val);
+        if (parsed === null) return;
+        onUpdate((prev) => ({ ...prev, showDate: parsed }));
+        break;
+      }
+      case 'accentColor': {
+        if (typeof val !== 'string' || !HEX_COLOR_RE.test(val.trim())) {
+          return;
+        }
+        const normalized = val.trim().toUpperCase();
+        onUpdate((prev) => ({ ...prev, accentColor: normalized }));
+        break;
+      }
+      case 'bgDim': {
+        const numeric = Number(val);
+        if (!Number.isFinite(numeric)) return;
+        onUpdate((prev) => ({ ...prev, bgDim: clampBgDim(numeric) }));
+        break;
+      }
+      default:
+        break;
+    }
+  };
+}
+
+/**
+ * Registers window.livelyPropertyListener and returns a StrictMode-safe cleanup function.
+ */
+export function registerLivelyBridge(
+  onUpdate: LivelySettingsUpdater,
+  designs: readonly ClockDesignDefinition[] = CLOCK_DESIGNS,
+): () => void {
+  const handler = createLivelyPropertyHandler(onUpdate, designs);
+  const win = window as unknown as {
+    livelyPropertyListener?: LivelyPropertyListenerFn;
+  };
+  win.livelyPropertyListener = handler;
+
+  return () => {
+    if (win.livelyPropertyListener === handler) {
+      delete win.livelyPropertyListener;
+    }
+  };
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "transit-chronometer",
+    "name": "Transit Chronometer",
+    "description": "Presisi Bauhaus & signage transit dengan lintasan menit mikro dan jarum detik cakram.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#14B8A6"
+  },
+  {
+    "id": "nocturne-astrolabe",
+    "name": "Nocturne Astrolabe",
+    "description": "Editorial malam low-glare dengan cincin konsentris halus dan jarum sword/dauphine.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#D4AF37"
+  },
+  {
+    "id": "typographic-horizon",
+    "name": "Typographic Horizon",
+    "description": "Komposisi tipografi arsitektural dengan split-ring arc dan penunjuk detik orbital.",
+    "author": "Abid Zhorif",
+    "defaultAccentColor": "#0EA5E9"
+  }
+]

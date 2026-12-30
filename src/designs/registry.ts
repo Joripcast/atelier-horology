@@ -1,0 +1,92 @@
+import { SVG_MAX_SAFE_RADIUS } from '../core/clockMath';
+import type { ClockDesignDefinition } from '../core/types';
+import { NocturneAstrolabe } from './nocturne-astrolabe';
+import { NOCTURNE_ASTROLABE_META } from './nocturne-astrolabe/tokens';
+import { TransitChronometer } from './transit-chronometer';
+import { TRANSIT_CHRONOMETER_META } from './transit-chronometer/tokens';
+import { TypographicHorizon } from './typographic-horizon';
+import { TYPOGRAPHIC_HORIZON_META } from './typographic-horizon/tokens';
+
+/**
+ * Centralized Design Registry.
+ * Single source of truth for design order in Web UI and LivelyProperties.json.
+ */
+export const CLOCK_DESIGNS: readonly ClockDesignDefinition[] = [
+  {
+    ...TRANSIT_CHRONOMETER_META,
+    component: TransitChronometer,
+  },
+  {
+    ...NOCTURNE_ASTROLABE_META,
+    component: NocturneAstrolabe,
+  },
+  {
+    ...TYPOGRAPHIC_HORIZON_META,
+    component: TypographicHorizon,
+  },
+];
+
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+
+/**
+ * Returns the matching design by id, or falls back to the first registered design.
+ */
+export function getDesignById(
+  id: string,
+  designs: readonly ClockDesignDefinition[] = CLOCK_DESIGNS,
+): ClockDesignDefinition | undefined {
+  if (designs.length === 0) {
+    return undefined;
+  }
+  return designs.find((design) => design.id === id) ?? designs[0];
+}
+
+/**
+ * Returns the design at the given Lively dropdown index, or falls back to index 0.
+ */
+export function getDesignByIndex(
+  index: number,
+  designs: readonly ClockDesignDefinition[] = CLOCK_DESIGNS,
+): ClockDesignDefinition | undefined {
+  if (designs.length === 0) {
+    return undefined;
+  }
+  const safeIndex = Number.isInteger(index) && index >= 0 && index < designs.length ? index : 0;
+  return designs[safeIndex];
+}
+
+/**
+ * Validates registry invariants: unique IDs, valid hex accent colors, and safe dateSlot bounds.
+ */
+export function validateDesignRegistry(
+  designs: readonly ClockDesignDefinition[] = CLOCK_DESIGNS,
+): string[] {
+  const errors: string[] = [];
+  const seenIds = new Set<string>();
+
+  for (const design of designs) {
+    if (!design.id || design.id.trim().length === 0) {
+      errors.push('Design entry has an empty id.');
+    } else if (seenIds.has(design.id)) {
+      errors.push(`Duplicate design id detected: "${design.id}".`);
+    }
+    seenIds.add(design.id);
+
+    if (!HEX_COLOR_RE.test(design.defaultAccentColor)) {
+      errors.push(
+        `Design "${design.id}" has invalid defaultAccentColor "${design.defaultAccentColor}".`,
+      );
+    }
+
+    const dx = design.dateSlot.x - 500;
+    const dy = design.dateSlot.y - 500;
+    const distance = Math.hypot(dx, dy);
+    if (distance > SVG_MAX_SAFE_RADIUS) {
+      errors.push(
+        `Design "${design.id}" dateSlot (${design.dateSlot.x}, ${design.dateSlot.y}) exceeds safe radius ${SVG_MAX_SAFE_RADIUS}.`,
+      );
+    }
+  }
+
+  return errors;
+}
