@@ -1,5 +1,5 @@
 export const LIVELY_INFO_TEMPLATE = {
-  AppVersion: '1.0.0',
+  AppVersion: '1.2.0',
   Title: 'Atelier Horology — Artistic Analog Clock',
   Thumbnail: 'thumbnail.jpg',
   Preview: 'preview.gif',
