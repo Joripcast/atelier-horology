@@ -92,7 +92,7 @@ export function TypographicHorizon({
       {/* Bold architectural cardinal numerals 12-3-6-9 */}
       <g
         fill={defaultPalette.primary}
-        fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+        fontFamily="'Figtree', sans-serif"
         fontSize={82}
         fontWeight={700}
         textAnchor="middle"

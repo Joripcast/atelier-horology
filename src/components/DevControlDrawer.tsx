@@ -2,19 +2,27 @@ import { useEffect, useState } from 'react';
 import {
   MAX_BG_DIM,
   MAX_CLOCK_SCALE,
+  MAX_GALLERY_OPACITY,
+  MAX_GALLERY_PHOTOS,
   MAX_OFFSET,
   MIN_BG_DIM,
   MIN_CLOCK_SCALE,
+  MIN_GALLERY_OPACITY,
   MIN_OFFSET,
 } from '../core/clockMath';
 import type { ClockSettings, MotionMode } from '../core/types';
 import { CLOCK_DESIGNS, getDesignById } from '../designs/registry';
+import { addGalleryPhotos, shuffleGalleryPhotos } from '../platform/settingsAdapter';
 
 export interface DevControlDrawerProps {
   settings: ClockSettings;
   onUpdate: (updater: (prev: ClockSettings) => ClockSettings) => void;
   onResetAll: () => void;
   onResetAccent: () => void;
+  isSimulatingMidnight?: boolean;
+  onToggleMidnightSim?: () => void;
+  isSimulatingPreAnthem?: boolean;
+  onTogglePreAnthemSim?: () => void;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -39,9 +47,15 @@ export function DevControlDrawer({
   onUpdate,
   onResetAll,
   onResetAccent,
+  isSimulatingMidnight = false,
+  onToggleMidnightSim,
+  isSimulatingPreAnthem = false,
+  onTogglePreAnthemSim,
 }: DevControlDrawerProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [simExpanded, setSimExpanded] = useState(false);
+  const [photoUrlInput, setPhotoUrlInput] = useState('');
+  const [sponsorUrlInput, setSponsorUrlInput] = useState('');
 
   const activeDesign = getDesignById(settings.designId);
 
@@ -99,6 +113,66 @@ export function DevControlDrawer({
     if (typeof listener === 'function') {
       listener(name, val);
     }
+  };
+
+  const handleUploadPhotos = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const remainingSlots = Math.max(0, MAX_GALLERY_PHOTOS - settings.galleryPhotos.length);
+    if (remainingSlots === 0) return;
+    Array.from(files)
+      .slice(0, remainingSlots)
+      .forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            const dataUrl = reader.result;
+            onUpdate((prev) => addGalleryPhotos(prev, [dataUrl]));
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+  };
+
+  const handleAddPhotoUrl = () => {
+    const trimmed = photoUrlInput.trim();
+    if (!trimmed || settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS) return;
+    onUpdate((prev) => addGalleryPhotos(prev, [trimmed]));
+    setPhotoUrlInput('');
+  };
+
+  const handleRemovePhoto = (indexToRemove: number) => {
+    onUpdate((prev) => {
+      const nextPhotos = prev.galleryPhotos.filter((_, idx) => idx !== indexToRemove);
+      const nextIndex =
+        nextPhotos.length === 0
+          ? 0
+          : Math.min(prev.activePhotoIndex, nextPhotos.length - 1);
+      return {
+        ...prev,
+        galleryPhotos: nextPhotos,
+        activePhotoIndex: nextIndex,
+      };
+    });
+  };
+
+  const handleUploadSponsorLogo = (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const dataUrl = reader.result;
+        onUpdate((prev) => ({ ...prev, sponsorLogo: dataUrl }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSetSponsorUrl = () => {
+    const trimmed = sponsorUrlInput.trim();
+    if (!trimmed) return;
+    onUpdate((prev) => ({ ...prev, sponsorLogo: trimmed }));
+    setSponsorUrlInput('');
   };
 
   if (!isOpen) {
@@ -332,8 +406,225 @@ export function DevControlDrawer({
           />
         </div>
 
+        {/* Galeri Foto Latar */}
+        <div className="space-y-2 border-t border-slate-800/80 pt-2.5">
+          <label className="flex cursor-pointer items-center justify-between">
+            <span className="font-medium text-slate-300">
+              Galeri Foto Latar ({settings.galleryPhotos.length}/{MAX_GALLERY_PHOTOS})
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.galleryEnabled}
+              onChange={(e) =>
+                onUpdate((prev) => ({ ...prev, galleryEnabled: e.target.checked }))
+              }
+              className="h-4 w-4 accent-sky-400"
+            />
+          </label>
+
+          <div>
+            <div className="mb-1 flex justify-between">
+              <label htmlFor="gallery-opacity" className="text-[11px] text-slate-400">
+                Opasitas Foto
+              </label>
+              <span className="tabular-nums text-[11px] text-slate-400">
+                {settings.galleryOpacity}%
+              </span>
+            </div>
+            <input
+              id="gallery-opacity"
+              type="range"
+              min={MIN_GALLERY_OPACITY}
+              max={MAX_GALLERY_OPACITY}
+              step={1}
+              value={settings.galleryOpacity}
+              onChange={(e) =>
+                onUpdate((prev) => ({ ...prev, galleryOpacity: Number(e.target.value) }))
+              }
+              className="w-full accent-sky-400"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <label
+              className={`rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium transition ${
+                settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS
+                  ? 'cursor-not-allowed text-slate-500 opacity-60'
+                  : 'cursor-pointer text-slate-200 hover:border-slate-500 hover:bg-slate-800'
+              }`}
+            >
+              + Unggah Foto
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                disabled={settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS}
+                className="hidden"
+                onChange={(e) => handleUploadPhotos(e.target.files)}
+              />
+            </label>
+            <input
+              type="text"
+              placeholder={
+                settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS
+                  ? 'Maksimal 10 foto'
+                  : 'atau URL / path foto...'
+              }
+              disabled={settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS}
+              value={photoUrlInput}
+              onChange={(e) => setPhotoUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddPhotoUrl();
+                }
+              }}
+              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-100 outline-none focus:border-sky-500 disabled:opacity-50"
+            />
+            <button
+              type="button"
+              disabled={settings.galleryPhotos.length >= MAX_GALLERY_PHOTOS}
+              onClick={handleAddPhotoUrl}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:border-slate-500 disabled:opacity-50"
+            >
+              Tambah
+            </button>
+          </div>
+
+          {settings.galleryPhotos.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              {settings.galleryPhotos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate((prev) => shuffleGalleryPhotos(prev))}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 py-1 text-[11px] font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
+                >
+                  Acak Urutan Foto (Shuffle)
+                </button>
+              )}
+              <div className="grid grid-cols-4 gap-1.5">
+              {settings.galleryPhotos.map((src, idx) => {
+                const isSelected = idx === settings.activePhotoIndex;
+                return (
+                  <div
+                    key={`${idx}-${src.slice(0, 24)}`}
+                    className={`group relative aspect-square overflow-hidden rounded-lg border ${
+                      isSelected ? 'border-sky-400' : 'border-slate-700'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdate((prev) => ({
+                          ...prev,
+                          galleryEnabled: true,
+                          activePhotoIndex: idx,
+                        }))
+                      }
+                      className="h-full w-full"
+                      title={`Pilih foto #${idx + 1}`}
+                    >
+                      <img
+                        src={src}
+                        alt={`Foto galeri ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(idx)}
+                      aria-label={`Hapus foto ${idx + 1}`}
+                      className="absolute top-0.5 right-0.5 hidden h-4 w-4 items-center justify-center rounded-full bg-black/80 text-[10px] text-slate-200 group-hover:flex"
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Slot Logo Sponsor */}
+        <div className="space-y-2 border-t border-slate-800/80 pt-2.5">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-slate-300">Logo Sponsor</span>
+            {settings.sponsorLogo && (
+              <button
+                type="button"
+                onClick={() => onUpdate((prev) => ({ ...prev, sponsorLogo: null }))}
+                className="text-[11px] text-rose-400 hover:text-rose-300"
+              >
+                Hapus
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <label className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+              + Logo
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleUploadSponsorLogo(e.target.files)}
+              />
+            </label>
+            <input
+              type="text"
+              placeholder="URL / path logo sponsor..."
+              value={sponsorUrlInput}
+              onChange={(e) => setSponsorUrlInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSetSponsorUrl();
+                }
+              }}
+              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-100 outline-none focus:border-sky-500"
+            />
+            <button
+              type="button"
+              onClick={handleSetSponsorUrl}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:border-slate-500"
+            >
+              Pasang
+            </button>
+          </div>
+        </div>
+
         {/* Reset Semua */}
-        <div className="border-t border-slate-800 pt-2.5">
+        <div className="space-y-2 border-t border-slate-800 pt-2.5">
+          {onTogglePreAnthemSim && (
+            <button
+              type="button"
+              onClick={onTogglePreAnthemSim}
+              className={`w-full rounded-lg border py-1.5 text-xs font-medium transition ${
+                isSimulatingPreAnthem
+                  ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                  : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500 hover:bg-slate-800'
+              }`}
+            >
+              {isSimulatingPreAnthem
+                ? 'Hentikan Simulasi Lagu Pra-Countdown'
+                : 'Simulasi Lagu Pra-Countdown (23:56:02)'}
+            </button>
+          )}
+          {onToggleMidnightSim && (
+            <button
+              type="button"
+              onClick={onToggleMidnightSim}
+              className={`w-full rounded-lg border py-1.5 text-xs font-medium transition ${
+                isSimulatingMidnight
+                  ? 'border-amber-500/70 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                  : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500 hover:bg-slate-800'
+              }`}
+            >
+              {isSimulatingMidnight
+                ? 'Hentikan Simulasi Countdown 23:59'
+                : 'Simulasi Countdown 23:59 (2026→2027)'}
+            </button>
+          )}
           <button
             type="button"
             onClick={onResetAll}

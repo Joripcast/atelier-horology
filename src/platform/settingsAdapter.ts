@@ -1,9 +1,12 @@
 import {
   clampBgDim,
+  clampGalleryOpacity,
   clampOffset,
   clampScale,
   DEFAULT_BG_DIM,
   DEFAULT_CLOCK_SCALE,
+  DEFAULT_GALLERY_OPACITY,
+  MAX_GALLERY_PHOTOS,
 } from '../core/clockMath';
 import type { ClockSettings, HostMode, MotionMode } from '../core/types';
 import { CLOCK_DESIGNS, getDesignById } from '../designs/registry';
@@ -27,6 +30,11 @@ export function getDefaultSettings(designId?: string): ClockSettings {
     showDate: false,
     accentColor: design?.defaultAccentColor ?? '#14B8A6',
     bgDim: DEFAULT_BG_DIM,
+    galleryEnabled: false,
+    galleryOpacity: DEFAULT_GALLERY_OPACITY,
+    galleryPhotos: [],
+    activePhotoIndex: 0,
+    sponsorLogo: null,
   };
 }
 
@@ -55,6 +63,26 @@ export function sanitizeSettings(raw: unknown): ClockSettings {
       ? candidate.accentColor
       : resolvedDesign?.defaultAccentColor ?? defaults.accentColor;
 
+  const galleryPhotos = Array.isArray(candidate.galleryPhotos)
+    ? candidate.galleryPhotos
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .slice(0, MAX_GALLERY_PHOTOS)
+    : defaults.galleryPhotos;
+
+  const rawPhotoIndex =
+    typeof candidate.activePhotoIndex === 'number' && Number.isInteger(candidate.activePhotoIndex)
+      ? candidate.activePhotoIndex
+      : defaults.activePhotoIndex;
+  const activePhotoIndex =
+    galleryPhotos.length > 0
+      ? Math.min(Math.max(0, rawPhotoIndex), galleryPhotos.length - 1)
+      : 0;
+
+  const sponsorLogo =
+    typeof candidate.sponsorLogo === 'string' && candidate.sponsorLogo.trim().length > 0
+      ? candidate.sponsorLogo.trim()
+      : null;
+
   return {
     designId,
     clockScale: clampScale(
@@ -75,6 +103,18 @@ export function sanitizeSettings(raw: unknown): ClockSettings {
       typeof candidate.showDate === 'boolean' ? candidate.showDate : defaults.showDate,
     accentColor,
     bgDim: clampBgDim(typeof candidate.bgDim === 'number' ? candidate.bgDim : defaults.bgDim),
+    galleryEnabled:
+      typeof candidate.galleryEnabled === 'boolean'
+        ? candidate.galleryEnabled
+        : defaults.galleryEnabled,
+    galleryOpacity: clampGalleryOpacity(
+      typeof candidate.galleryOpacity === 'number'
+        ? candidate.galleryOpacity
+        : defaults.galleryOpacity,
+    ),
+    galleryPhotos,
+    activePhotoIndex,
+    sponsorLogo,
   };
 }
 
@@ -126,5 +166,44 @@ export function resetAccentColor(current: ClockSettings): ClockSettings {
   return {
     ...current,
     accentColor: activeDesign?.defaultAccentColor ?? current.accentColor,
+  };
+}
+
+/**
+ * Shuffles the curated galleryPhotos order using Fisher-Yates and resets activePhotoIndex to 0.
+ */
+export function shuffleGalleryPhotos(
+  current: ClockSettings,
+  randomFn: () => number = Math.random,
+): ClockSettings {
+  if (current.galleryPhotos.length <= 1) {
+    return current;
+  }
+  const nextPhotos = [...current.galleryPhotos];
+  for (let i = nextPhotos.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(randomFn() * (i + 1));
+    [nextPhotos[i], nextPhotos[j]] = [nextPhotos[j], nextPhotos[i]];
+  }
+  return {
+    ...current,
+    galleryPhotos: nextPhotos,
+    activePhotoIndex: 0,
+  };
+}
+
+/**
+ * Appends new photo sources up to MAX_GALLERY_PHOTOS (10) and enables gallery.
+ */
+export function addGalleryPhotos(current: ClockSettings, incoming: string[]): ClockSettings {
+  const validIncoming = incoming.filter((src) => src.trim().length > 0);
+  if (validIncoming.length === 0 || current.galleryPhotos.length >= MAX_GALLERY_PHOTOS) {
+    return current;
+  }
+  const combined = [...current.galleryPhotos, ...validIncoming].slice(0, MAX_GALLERY_PHOTOS);
+  return {
+    ...current,
+    galleryEnabled: true,
+    galleryPhotos: combined,
+    activePhotoIndex: Math.min(current.galleryPhotos.length, combined.length - 1),
   };
 }

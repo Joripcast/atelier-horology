@@ -52,7 +52,7 @@ export function MonolithAperture({
               x={500}
               y={132}
               fill={defaultPalette.primary}
-              fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+              fontFamily="'Figtree', sans-serif"
               fontSize={48}
               fontWeight={700}
               textAnchor="middle"
@@ -105,7 +105,7 @@ export function MonolithAperture({
             x={500}
             y={250}
             fill={defaultPalette.primary}
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={26}
             fontWeight={600}
             textAnchor="middle"
@@ -244,7 +244,7 @@ export function MonolithAperture({
             x={dateSlot.x}
             y={dateSlot.y + 1}
             fill={defaultPalette.primary}
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={24}
             fontWeight={600}
             letterSpacing="0.14em"

@@ -141,7 +141,7 @@ export function VernierTelemetry({
       {/* Telemetry cardinal markers 00-15-30-45 */}
       <g
         fill={defaultPalette.primary}
-        fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+        fontFamily="'Figtree', sans-serif"
         fontSize={24}
         fontWeight={700}
         letterSpacing="0.08em"
@@ -169,7 +169,7 @@ export function VernierTelemetry({
             x={dateSlot.x}
             y={dateSlot.y + 1}
             fill={defaultPalette.primary}
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={20}
             fontWeight={600}
             letterSpacing="0.14em"

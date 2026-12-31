@@ -16,10 +16,13 @@ import {
 export function App() {
   const [hostMode] = useState<HostMode>(() => detectHostMode());
   const [settings, setSettings] = useState<ClockSettings>(() => loadInitialSettings(hostMode));
+  const [simulatedMidnightOffsetMs, setSimulatedMidnightOffsetMs] = useState<number | null>(null);
+  const [simMode, setSimMode] = useState<'countdown' | 'pre-anthem' | null>(null);
 
   const timeState = useClockTime({
     motionMode: settings.motionMode,
     hostMode,
+    simulatedMidnightOffsetMs,
   });
 
   const activeDesign = getDesignById(settings.designId);
@@ -44,6 +47,30 @@ export function App() {
     setSettings((prev) => resetAccentColor(prev));
   }, []);
 
+  const handleToggleMidnightSim = useCallback(() => {
+    setSimulatedMidnightOffsetMs((prev) => {
+      if (prev !== null && simMode === 'countdown') {
+        setSimMode(null);
+        return null;
+      }
+      setSimMode('countdown');
+      const targetStart = new Date(2026, 11, 31, 23, 59, 0, 0).getTime();
+      return targetStart - Date.now();
+    });
+  }, [simMode]);
+
+  const handleTogglePreAnthemSim = useCallback(() => {
+    setSimulatedMidnightOffsetMs((prev) => {
+      if (prev !== null && simMode === 'pre-anthem') {
+        setSimMode(null);
+        return null;
+      }
+      setSimMode('pre-anthem');
+      const targetStart = new Date(2026, 11, 31, 23, 56, 2, 0).getTime();
+      return targetStart - Date.now();
+    });
+  }, [simMode]);
+
   if (!activeDesign) {
     return null;
   }
@@ -57,6 +84,10 @@ export function App() {
           onUpdate={handleUpdate}
           onResetAll={handleResetAll}
           onResetAccent={handleResetAccent}
+          isSimulatingMidnight={simMode === 'countdown'}
+          onToggleMidnightSim={handleToggleMidnightSim}
+          isSimulatingPreAnthem={simMode === 'pre-anthem'}
+          onTogglePreAnthemSim={handleTogglePreAnthemSim}
         />
       )}
     </>

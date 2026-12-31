@@ -3,9 +3,12 @@ import {
   calculateHandAngles,
   clampBgDim,
   clampDynamicOffset,
+  clampGalleryOpacity,
   clampOffset,
   clampScale,
   formatCompactDate,
+  getMidnightCountdownState,
+  getPreCountdownAudioState,
 } from '../../src/core/clockMath';
 
 describe('clockMath - calculateHandAngles', () => {
@@ -95,5 +98,65 @@ describe('clockMath - clamping bounds', () => {
     expect(clampBgDim(34.6)).toBe(35);
     expect(clampBgDim(100)).toBe(70);
     expect(clampBgDim(Number.NaN)).toBe(0);
+  });
+
+  it('clamps galleryOpacity to [0, 100] with fallback 50', () => {
+    expect(clampGalleryOpacity(-10)).toBe(0);
+    expect(clampGalleryOpacity(75.4)).toBe(75);
+    expect(clampGalleryOpacity(150)).toBe(100);
+    expect(clampGalleryOpacity(Number.NaN)).toBe(50);
+  });
+});
+
+describe('clockMath - getMidnightCountdownState', () => {
+  it('is inactive outside 23:59:00..00:00:59', () => {
+    const before = getMidnightCountdownState(new Date(2026, 11, 31, 23, 58, 59, 999));
+    expect(before.isActive).toBe(false);
+
+    const after = getMidnightCountdownState(new Date(2027, 0, 1, 0, 4, 13, 0));
+    expect(after.isActive).toBe(false);
+  });
+
+  it('activates daily 1-minute countdown and slowly rolls 2026 -> 2027 on Dec 31', () => {
+    const atStart = getMidnightCountdownState(new Date(2026, 11, 31, 23, 59, 0, 0));
+    expect(atStart.isActive).toBe(true);
+    expect(atStart.isNewYearEve).toBe(true);
+    expect(atStart.displaySeconds).toBe(60);
+    expect(atStart.progress).toBe(0);
+    expect(atStart.yearDigits[3]).toEqual({ current: '6', next: '7', rollProgress: 0 });
+
+    const atMid = getMidnightCountdownState(new Date(2026, 11, 31, 23, 59, 30, 0));
+    expect(atMid.displaySeconds).toBe(30);
+    expect(atMid.progress).toBeCloseTo(0.5, 5);
+    expect(atMid.yearDigits[0].rollProgress).toBe(0);
+    expect(atMid.yearDigits[3]).toEqual({ current: '6', next: '7', rollProgress: 0.5 });
+
+    const atFinalSecond = getMidnightCountdownState(new Date(2026, 11, 31, 23, 59, 59, 900));
+    expect(atFinalSecond.isMidnightHold).toBe(false);
+    expect(atFinalSecond.displaySeconds).toBe(1);
+  });
+
+  it('shows settled midnight celebration for song duration (253s) at 00:00:00..00:04:12', () => {
+    const atMidnight = getMidnightCountdownState(new Date(2027, 0, 1, 0, 0, 30, 0));
+    expect(atMidnight.isActive).toBe(true);
+    expect(atMidnight.isMidnightHold).toBe(true);
+    expect(atMidnight.holdProgress).toBeCloseTo(30 / 253, 5);
+    expect(atMidnight.currentYear).toBe('2027');
+    expect(atMidnight.displaySeconds).toBe(0);
+  });
+
+  it('activates pre-countdown anthem for 178s right before 23:59:00', () => {
+    expect(getPreCountdownAudioState(new Date(2026, 11, 31, 23, 56, 1, 999)).isActive).toBe(
+      false,
+    );
+    const atPreStart = getPreCountdownAudioState(new Date(2026, 11, 31, 23, 56, 2, 0));
+    expect(atPreStart.isActive).toBe(true);
+    expect(atPreStart.offsetSec).toBeCloseTo(0, 3);
+
+    const atPreEnd = getPreCountdownAudioState(new Date(2026, 11, 31, 23, 58, 59, 0));
+    expect(atPreEnd.isActive).toBe(true);
+    expect(atPreEnd.offsetSec).toBeCloseTo(177, 3);
+
+    expect(getPreCountdownAudioState(new Date(2026, 11, 31, 23, 59, 0, 0)).isActive).toBe(false);
   });
 });

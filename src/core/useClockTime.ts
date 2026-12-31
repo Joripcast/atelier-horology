@@ -1,24 +1,35 @@
 import { useEffect, useState } from 'react';
-import { calculateHandAngles, formatCompactDate, type HandAngles } from './clockMath';
+import {
+  calculateHandAngles,
+  formatCompactDate,
+  getMidnightCountdownState,
+  type HandAngles,
+  type MidnightCountdownState,
+} from './clockMath';
 import type { HostMode, MotionMode } from './types';
 
 export interface UseClockTimeOptions {
   motionMode: MotionMode;
   hostMode?: HostMode;
   sweepFpsCap?: number;
+  simulatedMidnightOffsetMs?: number | null;
 }
 
 export interface ClockTimeState extends HandAngles {
   timestamp: number;
   formattedDate: string;
+  countdown: MidnightCountdownState;
 }
 
 function buildTimeState(timestamp: number, motionMode: MotionMode): ClockTimeState {
-  const angles = calculateHandAngles(timestamp, motionMode);
+  const countdown = getMidnightCountdownState(timestamp);
+  const effectiveMotion: MotionMode = countdown.isActive ? 'sweep' : motionMode;
+  const angles = calculateHandAngles(timestamp, effectiveMotion);
   return {
     timestamp,
     ...angles,
     formattedDate: formatCompactDate(timestamp),
+    countdown,
   };
 }
 
@@ -26,16 +37,21 @@ function buildTimeState(timestamp: number, motionMode: MotionMode): ClockTimeSta
  * Resource-efficient clock time hook supporting:
  * - 'tick': 1 update/second aligned to the next system second boundary
  * - 'sweep': requestAnimationFrame capped at 30 fps (Lively) or up to 60 fps (Web)
+ * - Automatic smooth rAF during the 1-minute-to-midnight countdown window
  * - document.visibilitychange: stops active loop when hidden and resyncs to Date.now() on resume
  */
 export function useClockTime({
   motionMode,
   hostMode = 'web',
   sweepFpsCap,
+  simulatedMidnightOffsetMs = null,
 }: UseClockTimeOptions): ClockTimeState {
   const effectiveFpsCap = sweepFpsCap ?? (hostMode === 'lively' ? 30 : 60);
+  const getNow = () =>
+    simulatedMidnightOffsetMs !== null ? Date.now() + simulatedMidnightOffsetMs : Date.now();
+
   const [timeState, setTimeState] = useState<ClockTimeState>(() =>
-    buildTimeState(Date.now(), motionMode),
+    buildTimeState(getNow(), motionMode),
   );
 
   useEffect(() => {
@@ -56,8 +72,14 @@ export function useClockTime({
     };
 
     const scheduleTick = () => {
-      const now = Date.now();
-      setTimeState(buildTimeState(now, 'tick'));
+      const now = getNow();
+      const nextState = buildTimeState(now, 'tick');
+      setTimeState(nextState);
+      if (nextState.countdown.isActive) {
+        lastRenderTs = 0;
+        rafId = requestAnimationFrame(scheduleSweep);
+        return;
+      }
       const msUntilNextSecond = 1000 - (now % 1000);
       timeoutId = setTimeout(scheduleTick, Math.max(16, msUntilNextSecond));
     };
@@ -65,7 +87,14 @@ export function useClockTime({
     const scheduleSweep = (frameNow: number) => {
       if (frameNow - lastRenderTs >= minFrameIntervalMs) {
         lastRenderTs = frameNow;
-        setTimeState(buildTimeState(Date.now(), 'sweep'));
+        const nextState = buildTimeState(getNow(), 'sweep');
+        setTimeState(nextState);
+        if (motionMode === 'tick' && !nextState.countdown.isActive) {
+          const now = getNow();
+          const msUntilNextSecond = 1000 - (now % 1000);
+          timeoutId = setTimeout(scheduleTick, Math.max(16, msUntilNextSecond));
+          return;
+        }
       }
       rafId = requestAnimationFrame(scheduleSweep);
     };
@@ -75,12 +104,13 @@ export function useClockTime({
       if (document.hidden) {
         return;
       }
-      setTimeState(buildTimeState(Date.now(), motionMode));
-      if (motionMode === 'sweep') {
+      const initial = buildTimeState(getNow(), motionMode);
+      setTimeState(initial);
+      if (motionMode === 'sweep' || initial.countdown.isActive) {
         lastRenderTs = 0;
         rafId = requestAnimationFrame(scheduleSweep);
       } else {
-        const now = Date.now();
+        const now = getNow();
         const msUntilNextSecond = 1000 - (now % 1000);
         timeoutId = setTimeout(scheduleTick, Math.max(16, msUntilNextSecond));
       }
@@ -101,7 +131,7 @@ export function useClockTime({
       clearScheduled();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [motionMode, effectiveFpsCap]);
+  }, [motionMode, effectiveFpsCap, simulatedMidnightOffsetMs]);
 
   return timeState;
 }

@@ -108,7 +108,7 @@ export function TransitChronometer({
       {/* Minimal cardinal signage numerals */}
       <g
         fill={defaultPalette.muted}
-        fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+        fontFamily="'Figtree', sans-serif"
         fontSize={30}
         fontWeight={600}
         textAnchor="middle"
@@ -139,7 +139,7 @@ export function TransitChronometer({
             x={dateSlot.x}
             y={dateSlot.y + 1}
             fill={defaultPalette.primary}
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={23}
             fontWeight={600}
             letterSpacing="0.06em"

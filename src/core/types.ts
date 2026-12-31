@@ -71,4 +71,9 @@ export interface ClockSettings {
   showDate: boolean;
   accentColor: string;
   bgDim: number;
+  galleryEnabled: boolean;
+  galleryOpacity: number;
+  galleryPhotos: string[];
+  activePhotoIndex: number;
+  sponsorLogo: string | null;
 }

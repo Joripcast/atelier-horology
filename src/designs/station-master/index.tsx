@@ -99,7 +99,7 @@ export function StationMaster({
             x={dateSlot.x}
             y={dateSlot.y + 1}
             fill="#E2E8F0"
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={26}
             fontWeight={600}
             letterSpacing="0.14em"

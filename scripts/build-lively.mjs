@@ -17,10 +17,28 @@ if (!Array.isArray(catalog) || catalog.length === 0) {
   process.exit(1);
 }
 
+// Safely clean previous assets without failing on transient Windows/exFAT folder locks
+for (const sub of ['assets', 'lively']) {
+  const target = path.join(OUT_DIR, sub);
+  if (fs.existsSync(target)) {
+    try {
+      fs.rmSync(target, { recursive: true, force: true });
+    } catch {
+      for (const entry of fs.readdirSync(target)) {
+        try {
+          fs.rmSync(path.join(target, entry), { force: true });
+        } catch {
+          // Ignore locked handle
+        }
+      }
+    }
+  }
+}
+
 const viteBin = path.join(ROOT_DIR, 'node_modules', 'vite', 'bin', 'vite.js');
 const buildResult = spawnSync(
   process.execPath,
-  [viteBin, 'build', '--outDir', 'dist-lively'],
+  [viteBin, 'build', '--outDir', 'dist-lively', '--emptyOutDir', 'false'],
   {
     cwd: ROOT_DIR,
     stdio: 'inherit',

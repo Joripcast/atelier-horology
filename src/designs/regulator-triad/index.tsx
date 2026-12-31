@@ -96,7 +96,7 @@ export function RegulatorTriad({
         ))}
         <g
           fill={defaultPalette.muted}
-          fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+          fontFamily="'Figtree', sans-serif"
           fontSize={20}
           fontWeight={600}
           textAnchor="middle"
@@ -148,7 +148,7 @@ export function RegulatorTriad({
             })}
             <g
               fill={defaultPalette.muted}
-              fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+              fontFamily="'Figtree', sans-serif"
               fontSize={16}
               fontWeight={600}
               textAnchor="middle"
@@ -209,7 +209,7 @@ export function RegulatorTriad({
             x={dateSlot.x}
             y={dateSlot.y + 1}
             fill={defaultPalette.primary}
-            fontFamily="'Barlow Condensed', 'Figtree', sans-serif"
+            fontFamily="'Figtree', sans-serif"
             fontSize={22}
             fontWeight={600}
             letterSpacing="0.12em"
