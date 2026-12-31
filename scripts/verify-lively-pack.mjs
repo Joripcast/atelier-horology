@@ -57,11 +57,7 @@ if (fs.existsSync(propsPath)) {
     'bgDim',
     'galleryEnabled',
     'galleryOpacity',
-    'galleryPhoto1',
-    'galleryPhoto2',
-    'galleryPhoto3',
-    'galleryPhoto4',
-    'galleryPhoto5',
+    'galleryPhoto',
     'sponsorLogo',
   ];
   assert(
