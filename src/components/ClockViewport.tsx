@@ -177,8 +177,8 @@ export function ClockViewport({ design, settings, timeState }: ClockViewportProp
             data-testid="clock-return-wrapper"
             className={
               isReturningClock
-                ? 'h-full w-full animate-clock-return'
-                : 'h-full w-full'
+                ? 'relative h-full w-full animate-clock-return'
+                : 'relative h-full w-full'
             }
           >
             <DesignComponent
@@ -190,22 +190,20 @@ export function ClockViewport({ design, settings, timeState }: ClockViewportProp
               showDate={settings.showDate}
               accentColor={settings.accentColor}
             />
+            {settings.sponsorLogo && (
+              <div className="pointer-events-none absolute top-[56.5%] left-1/2 z-10 flex h-[6.5%] max-w-[24%] -translate-x-1/2 items-center justify-center">
+                <img
+                  src={settings.sponsorLogo}
+                  alt="Logo Sponsor"
+                  data-testid="sponsor-logo"
+                  className="h-full w-auto max-w-full object-contain opacity-90"
+                  style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))' }}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
-
-      {/* Sponsor Logo Slot outside countdown (box-free & centered) */}
-      {settings.sponsorLogo && !timeState.countdown.isActive && (
-        <div className="pointer-events-none fixed bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center justify-center">
-          <img
-            src={settings.sponsorLogo}
-            alt="Logo Sponsor"
-            data-testid="sponsor-logo"
-            className="max-h-12 max-w-44 object-contain"
-            style={{ filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.45))' }}
-          />
-        </div>
-      )}
     </main>
   );
 }
