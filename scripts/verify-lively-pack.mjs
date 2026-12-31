@@ -55,15 +55,27 @@ if (fs.existsSync(propsPath)) {
     'showDate',
     'accentColor',
     'bgDim',
+    'galleryEnabled',
+    'galleryOpacity',
+    'galleryPhoto1',
+    'galleryPhoto2',
+    'galleryPhoto3',
+    'galleryPhoto4',
+    'galleryPhoto5',
+    'sponsorLogo',
   ];
   assert(
     JSON.stringify(Object.keys(props)) === JSON.stringify(expectedKeys),
-    `LivelyProperties.json harus memuat tepat 9 properti: ${expectedKeys.join(', ')}.`,
+    `LivelyProperties.json harus memuat properti: ${expectedKeys.join(', ')}.`,
   );
   assert(props.clockScale?.min === 30 && props.clockScale?.max === 95, 'clockScale min/max harus 30–95.');
   assert(props.offsetX?.min === -35 && props.offsetX?.max === 35, 'offsetX min/max harus -35–35.');
   assert(props.offsetY?.min === -35 && props.offsetY?.max === 35, 'offsetY min/max harus -35–35.');
   assert(props.bgDim?.min === 0 && props.bgDim?.max === 70, 'bgDim min/max harus 0–70.');
+  assert(
+    props.galleryOpacity?.min === 0 && props.galleryOpacity?.max === 100,
+    'galleryOpacity min/max harus 0–100.',
+  );
   assert(
     JSON.stringify(props.designIndex?.items) === JSON.stringify(catalog.map((d) => d.name)),
     'designIndex.items di LivelyProperties.json harus cocok 1:1 dengan src/designs/catalog.json.',

@@ -78,5 +78,54 @@ export function buildLivelyProperties(catalog) {
       value: 0,
       text: 'Peredupan Latar (%)',
     },
+    galleryEnabled: {
+      type: 'checkbox',
+      value: true,
+      text: 'Tampilkan Galeri Foto',
+    },
+    galleryOpacity: {
+      type: 'slider',
+      min: 0,
+      max: 100,
+      step: 1,
+      value: 50,
+      text: 'Opasitas Foto (%)',
+    },
+    galleryPhoto1: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
+      text: 'Foto Slideshow 1',
+    },
+    galleryPhoto2: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
+      text: 'Foto Slideshow 2',
+    },
+    galleryPhoto3: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
+      text: 'Foto Slideshow 3',
+    },
+    galleryPhoto4: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
+      text: 'Foto Slideshow 4',
+    },
+    galleryPhoto5: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
+      text: 'Foto Slideshow 5',
+    },
+    sponsorLogo: {
+      type: 'file',
+      value: '',
+      filter: 'Image files|*.png;*.jpg;*.jpeg;*.webp;*.svg',
+      text: 'Logo Sponsor',
+    },
   };
 }
