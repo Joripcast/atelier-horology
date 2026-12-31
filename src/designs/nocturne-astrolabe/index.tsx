@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { NOCTURNE_ASTROLABE_META } from './tokens';
 
 const MINUTE_TICKS = Array.from({ length: 60 }, (_, index) => index);
@@ -12,6 +13,7 @@ export function NocturneAstrolabe({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = NOCTURNE_ASTROLABE_META;
 
@@ -160,6 +162,8 @@ export function NocturneAstrolabe({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Faceted Dauphine / Sword Hour Hand */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

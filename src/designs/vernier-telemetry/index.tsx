@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { VERNIER_TELEMETRY_META } from './tokens';
 
 const OCTAGON_PATH =
@@ -55,6 +56,7 @@ export function VernierTelemetry({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = VERNIER_TELEMETRY_META;
 
@@ -181,6 +183,8 @@ export function VernierTelemetry({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Hollow wireframe caliper chevron hour hand */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { REGULATOR_TRIAD_META } from './tokens';
 
 const MINUTE_TICKS = Array.from({ length: 60 }, (_, index) => index);
@@ -26,6 +27,7 @@ export function RegulatorTriad({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = REGULATOR_TRIAD_META;
 
@@ -221,6 +223,8 @@ export function RegulatorTriad({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} y={534} height={52} />
 
       {/* Center full-sweep tapered minute hand (-80 to +405) */}
       <g transform={`rotate(${minutesAngle} 500 500)`}>

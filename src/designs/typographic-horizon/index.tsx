@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { TYPOGRAPHIC_HORIZON_META } from './tokens';
 
 const NON_CARDINAL_HOURS = [1, 2, 4, 5, 7, 8, 10, 11] as const;
@@ -48,6 +49,7 @@ export function TypographicHorizon({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = TYPOGRAPHIC_HORIZON_META;
 
@@ -125,6 +127,8 @@ export function TypographicHorizon({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Architectural Hour Hand */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

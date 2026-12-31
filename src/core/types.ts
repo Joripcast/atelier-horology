@@ -40,6 +40,7 @@ export interface ClockDesignProps {
   showSecondHand: boolean;
   showDate: boolean;
   accentColor: string;
+  sponsorLogo?: string | null;
 }
 
 /**

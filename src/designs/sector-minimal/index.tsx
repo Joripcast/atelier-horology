@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { SECTOR_MINIMAL_META } from './tokens';
 
 const CARDINAL_HOURS = [0, 3, 6, 9] as const;
@@ -12,6 +13,7 @@ export function SectorMinimal({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = SECTOR_MINIMAL_META;
 
@@ -113,6 +115,8 @@ export function SectorMinimal({
           {formattedDate}
         </text>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Slender architectural hour hand: tail -35 (width 10) to tip +245 (width 6) */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { TRANSIT_CHRONOMETER_META } from './tokens';
 
 const MINUTE_TICKS = Array.from({ length: 60 }, (_, index) => index);
@@ -19,6 +20,7 @@ export function TransitChronometer({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = TRANSIT_CHRONOMETER_META;
 
@@ -151,6 +153,8 @@ export function TransitChronometer({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Hour hand */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

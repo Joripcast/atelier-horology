@@ -202,9 +202,10 @@ describe('ClockViewport', () => {
       sponsorLogo: 'data:image/png;base64,SPONSOR==',
     };
     rerender(<ClockViewport design={design} settings={withSponsor} timeState={sampleTime} />);
-    const sponsorImg = screen.getByTestId('sponsor-logo') as HTMLImageElement;
+    const sponsorImg = screen.getByTestId('sponsor-logo');
     expect(sponsorImg).toBeInTheDocument();
-    expect(sponsorImg.src).toContain('SPONSOR==');
+    const logoSrc = sponsorImg.getAttribute('href') ?? (sponsorImg as HTMLImageElement).src;
+    expect(logoSrc).toContain('SPONSOR==');
     expect(screen.getByTestId('clock-return-wrapper')).toContainElement(sponsorImg);
 
     // During countdown, sponsor logo renders inside midnight-mechanical-drum right below countdown

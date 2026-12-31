@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { BROADCAST_STUDIO_META } from './tokens';
 
 const HOUR_INDICES = Array.from({ length: 12 }, (_, index) => index);
@@ -19,6 +20,7 @@ export function BroadcastStudio({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = BROADCAST_STUDIO_META;
   const activeSecond = Math.floor(((secondsAngle % 360) + 360) % 360 / 6) % 60;
@@ -144,6 +146,8 @@ export function BroadcastStudio({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} y={556} height={58} />
 
       {/* Chamfered geometric hour hand: tail -40 (width 20) to tip +210 (width 14) */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>

@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { MONOLITH_APERTURE_META } from './tokens';
 
 const HOURS_DISC = Array.from({ length: 12 }, (_, index) => (index === 0 ? 12 : index));
@@ -16,6 +17,7 @@ export function MonolithAperture({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = MONOLITH_APERTURE_META;
 
@@ -228,6 +230,8 @@ export function MonolithAperture({
       <line x1={482} y1={500} x2={518} y2={500} stroke="#4B5563" strokeWidth={1.5} />
 
       {/* Lower visor nameplate dateSlot at (500, 725) */}
+      <DialSponsorLogo href={sponsorLogo} y={604} height={60} />
+
       {showDate && (
         <g>
           <rect

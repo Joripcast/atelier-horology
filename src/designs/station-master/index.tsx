@@ -1,4 +1,5 @@
 import type { ClockDesignProps } from '../../core/types';
+import { DialSponsorLogo } from '../DialSponsorLogo';
 import { STATION_MASTER_META } from './tokens';
 
 const MINUTE_TICKS = Array.from({ length: 60 }, (_, index) => index);
@@ -12,6 +13,7 @@ export function StationMaster({
   showSecondHand,
   showDate,
   accentColor,
+  sponsorLogo,
 }: ClockDesignProps) {
   const { defaultPalette, dateSlot } = STATION_MASTER_META;
 
@@ -111,6 +113,8 @@ export function StationMaster({
           </text>
         </g>
       )}
+
+      <DialSponsorLogo href={sponsorLogo} />
 
       {/* Tapered baton hour hand: tail -75 (width 30) to tip +235 (width 20) */}
       <g transform={`rotate(${hoursAngle} 500 500)`}>
