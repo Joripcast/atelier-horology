@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DIST_LIVELY = path.join(ROOT_DIR, 'dist-lively');
+const DIST_LIVELY = process.env.LIVELY_OUT_DIR
+  ? path.resolve(ROOT_DIR, process.env.LIVELY_OUT_DIR)
+  : path.join(ROOT_DIR, 'dist-lively');
 const CATALOG_PATH = path.join(ROOT_DIR, 'src', 'designs', 'catalog.json');
 
 const errors = [];
@@ -57,9 +59,28 @@ if (fs.existsSync(propsPath)) {
     'bgDim',
     'galleryEnabled',
     'galleryOpacity',
-    'galleryPhoto',
+    'galleryPhoto1',
+    'galleryPhoto2',
+    'galleryPhoto3',
+    'galleryPhoto4',
+    'galleryPhoto5',
     'sponsorLogo',
   ];
+  const validLivelyTypes = new Set([
+    'slider',
+    'textbox',
+    'checkbox',
+    'color',
+    'button',
+    'dropdown',
+    'folderDropdown',
+  ]);
+  for (const [key, def] of Object.entries(props)) {
+    assert(
+      validLivelyTypes.has(def?.type),
+      `Tipe kontrol Lively "${def?.type}" pada "${key}" tidak didukung oleh Lively Wallpaper.`,
+    );
+  }
   assert(
     JSON.stringify(Object.keys(props)) === JSON.stringify(expectedKeys),
     `LivelyProperties.json harus memuat properti: ${expectedKeys.join(', ')}.`,

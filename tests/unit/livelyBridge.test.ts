@@ -98,23 +98,24 @@ describe('livelyBridge', () => {
     expect(getState().accentColor).toBe('#F43F5E');
   });
 
-  it('maps galleryPhoto, galleryOpacity, galleryEnabled, and sponsorLogo', () => {
+  it('maps galleryPhoto1..5, galleryOpacity, galleryEnabled, and sponsorLogo', () => {
     const { getState, handler } = setupHarness();
 
     handler('galleryOpacity', 120);
     expect(getState().galleryOpacity).toBe(100);
 
-    handler('galleryPhoto', 'C:\\Users\\Demo\\one.png');
+    handler('galleryPhoto2', 'photos\\two.jpg');
+    handler('galleryPhoto1', 'one.png');
     expect(getState().galleryEnabled).toBe(true);
-    expect(getState().galleryPhotos).toEqual(['file:///C:/Users/Demo/one.png']);
+    expect(getState().galleryPhotos).toEqual(['photos/one.png', 'photos/two.jpg']);
 
-    handler('galleryPhoto', '');
-    expect(getState().galleryPhotos).toEqual([]);
+    handler('galleryPhoto1', '');
+    expect(getState().galleryPhotos).toEqual(['photos/two.jpg']);
 
     handler('galleryEnabled', false);
     expect(getState().galleryEnabled).toBe(false);
 
-    handler('sponsorLogo', 'logos/sponsor.png');
+    handler('sponsorLogo', 'sponsor.png');
     expect(getState().sponsorLogo).toBe('logos/sponsor.png');
 
     handler('sponsorLogo', '');

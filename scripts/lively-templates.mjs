@@ -81,7 +81,7 @@ export function buildLivelyProperties(catalog) {
     galleryEnabled: {
       type: 'checkbox',
       value: true,
-      text: 'Tampilkan Foto Latar',
+      text: 'Tampilkan Galeri Foto',
     },
     galleryOpacity: {
       type: 'slider',
@@ -91,16 +91,46 @@ export function buildLivelyProperties(catalog) {
       value: 50,
       text: 'Opasitas Foto (%)',
     },
-    galleryPhoto: {
-      type: 'file',
+    galleryPhoto1: {
+      type: 'folderDropdown',
       value: '',
-      filter: 'Image files|*.jpg;*.jpeg;*.png;*.webp;*.gif',
-      text: 'Foto Latar',
+      folder: 'photos',
+      filter: '*.jpg|*.jpeg|*.png|*.webp|*.gif',
+      text: 'Foto Slideshow 1',
+    },
+    galleryPhoto2: {
+      type: 'folderDropdown',
+      value: '',
+      folder: 'photos',
+      filter: '*.jpg|*.jpeg|*.png|*.webp|*.gif',
+      text: 'Foto Slideshow 2',
+    },
+    galleryPhoto3: {
+      type: 'folderDropdown',
+      value: '',
+      folder: 'photos',
+      filter: '*.jpg|*.jpeg|*.png|*.webp|*.gif',
+      text: 'Foto Slideshow 3',
+    },
+    galleryPhoto4: {
+      type: 'folderDropdown',
+      value: '',
+      folder: 'photos',
+      filter: '*.jpg|*.jpeg|*.png|*.webp|*.gif',
+      text: 'Foto Slideshow 4',
+    },
+    galleryPhoto5: {
+      type: 'folderDropdown',
+      value: '',
+      folder: 'photos',
+      filter: '*.jpg|*.jpeg|*.png|*.webp|*.gif',
+      text: 'Foto Slideshow 5',
     },
     sponsorLogo: {
-      type: 'file',
+      type: 'folderDropdown',
       value: '',
-      filter: 'Image files|*.png;*.jpg;*.jpeg;*.webp;*.svg',
+      folder: 'logos',
+      filter: '*.png|*.jpg|*.jpeg|*.webp|*.svg',
       text: 'Logo Sponsor',
     },
   };
