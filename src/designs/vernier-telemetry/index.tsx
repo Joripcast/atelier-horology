@@ -79,9 +79,10 @@ export function VernierTelemetry({
         cy={500}
         r={440}
         fill={defaultPalette.background}
+        fillOpacity={0.72}
         clipPath="url(#vernier-octagon-clip)"
       />
-      <path d={OCTAGON_PATH} fill={defaultPalette.background} />
+      <path d={OCTAGON_PATH} fill="none" />
       <path
         d={OCTAGON_PATH}
         fill="#000000"

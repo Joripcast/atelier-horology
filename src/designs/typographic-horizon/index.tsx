@@ -61,7 +61,7 @@ export function TypographicHorizon({
       aria-label="Jam Analog Typographic Horizon"
     >
       {/* Dial background & dim scrim behind typography/hands */}
-      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} />
+      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} fillOpacity={0.72} />
       <circle
         cx={500}
         cy={500}

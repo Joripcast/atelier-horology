@@ -36,7 +36,7 @@ export function MonolithAperture({
       </defs>
 
       {/* Base dial plate */}
-      <circle cx={500} cy={500} r={446} fill={defaultPalette.background} />
+      <circle cx={500} cy={500} r={446} fill={defaultPalette.background} fillOpacity={0.52} />
 
       {/* Rotating Hour Disc (-hoursAngle) */}
       <g transform={`rotate(${-hoursAngle} 500 500)`}>
@@ -45,6 +45,7 @@ export function MonolithAperture({
           cy={500}
           r={430}
           fill="#15171B"
+          fillOpacity={0.56}
           stroke={defaultPalette.secondary}
           strokeWidth={2}
         />
@@ -179,7 +180,7 @@ export function MonolithAperture({
         cy={500}
         r={446}
         fill={defaultPalette.background}
-        fillOpacity={0.84}
+        fillOpacity={0.62}
         mask="url(#monolith-visor-mask)"
       />
       <circle

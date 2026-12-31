@@ -25,7 +25,7 @@ export function StationMaster({
       aria-label="Jam Analog Station Master"
     >
       {/* Dial background & dim scrim behind indices/hands */}
-      <circle cx={500} cy={500} r={440} fill={defaultPalette.background} />
+      <circle cx={500} cy={500} r={440} fill={defaultPalette.background} fillOpacity={0.72} />
       <circle
         cx={500}
         cy={500}

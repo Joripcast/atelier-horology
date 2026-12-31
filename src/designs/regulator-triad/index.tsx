@@ -44,6 +44,7 @@ export function RegulatorTriad({
         cy={500}
         r={436}
         fill={defaultPalette.background}
+        fillOpacity={0.72}
         stroke={defaultPalette.secondary}
         strokeWidth={3}
       />

@@ -30,6 +30,7 @@ export function SectorMinimal({
         cy={500}
         r={430}
         fill={defaultPalette.background}
+        fillOpacity={0.72}
         stroke={defaultPalette.secondary}
         strokeWidth={2}
       />
@@ -47,6 +48,7 @@ export function SectorMinimal({
         cy={500}
         r={285}
         fill="#0F1722"
+        fillOpacity={0.58}
         stroke={defaultPalette.secondary}
         strokeWidth={1.5}
       />

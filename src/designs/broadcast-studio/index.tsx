@@ -33,7 +33,7 @@ export function BroadcastStudio({
       aria-label="Jam Analog Broadcast Studio"
     >
       {/* Dial background & dim scrim */}
-      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} />
+      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} fillOpacity={0.72} />
       <circle
         cx={500}
         cy={500}

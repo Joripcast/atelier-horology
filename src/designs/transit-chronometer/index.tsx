@@ -32,7 +32,7 @@ export function TransitChronometer({
       aria-label="Jam Analog Transit Chronometer"
     >
       {/* Dial background & dim scrim behind indices/hands */}
-      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} />
+      <circle cx={500} cy={500} r={450} fill={defaultPalette.background} fillOpacity={0.72} />
       <circle
         cx={500}
         cy={500}
